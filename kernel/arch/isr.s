@@ -330,11 +330,11 @@ isr_common_stub:
     push es
     push fs
     push gs
-    mov ax, 0x10
-    mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
+    mov eax, 0x10
+    mov ds, eax
+    mov es, eax
+    mov fs, eax
+    mov gs, eax
     push esp
     call handle_irq
     add esp, 4
@@ -352,11 +352,11 @@ irq_common_stub:
     push es
     push fs
     push gs
-    mov ax, 0x10
-    mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
+    mov eax, 0x10
+    mov ds, eax
+    mov es, eax
+    mov fs, eax
+    mov gs, eax
     push esp
     call handle_irq
     add esp, 4
