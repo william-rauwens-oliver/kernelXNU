@@ -1,4 +1,5 @@
 #include "secure_boot.h"
+#include "secure_enclave.h"
 #include "../kernel.h"
 
 static boot_state_t boot_state = BOOT_STATE_INIT;

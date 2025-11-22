@@ -36,7 +36,7 @@ int data_protection_encrypt_file(const char* path, protection_class_t protection
         return -1;
     }
     
-    u_int32_t key_id = DATAPROTECTION_KEY_ID;
+    (void)protection_class;
     
     kprintf("[Data Protection] Encrypting file: %s (class: %d)\n", path, protection_class);
     return 0;
