@@ -8,6 +8,13 @@
 #include "security/secure_boot.h"
 #include "security/secure_enclave.h"
 #include "security/data_protection.h"
+#include "security/system_integrity.h"
+#include "security/code_signing.h"
+#include "security/sandbox.h"
+#include "security/data_vault.h"
+#include "security/xprotect.h"
+#include "security/firewall.h"
+#include "security/boot_chain.h"
 
 void kernel_init(void) {
     memory_init();
@@ -16,9 +23,44 @@ void kernel_init(void) {
     kprintf("Version: 1.0.0\n");
     kprintf("Architecture: x86_32\n\n");
     
+    kprintf("[Boot Chain] Initialisation de la chaîne de démarrage...\n");
+    if (boot_chain_init() != 0) {
+        kernel_panic("Boot Chain initialization failed");
+    }
+    
     kprintf("[Secure Boot] Initialisation du démarrage sécurisé...\n");
     if (secure_boot_init() != 0) {
         kernel_panic("Secure Boot failed");
+    }
+    
+    kprintf("[System Integrity] Initialisation de la protection d'intégrité...\n");
+    if (system_integrity_init() != 0) {
+        kernel_panic("System Integrity Protection failed");
+    }
+    
+    kprintf("[Code Signing] Initialisation de la signature de code...\n");
+    if (code_signing_init() != 0) {
+        kernel_panic("Code Signing initialization failed");
+    }
+    
+    kprintf("[Sandbox] Initialisation du sandboxing...\n");
+    if (sandbox_init() != 0) {
+        kernel_panic("Sandbox initialization failed");
+    }
+    
+    kprintf("[Data Vault] Initialisation du coffre-fort de données...\n");
+    if (data_vault_init() != 0) {
+        kernel_panic("Data Vault initialization failed");
+    }
+    
+    kprintf("[XProtect] Initialisation de la protection anti-malware...\n");
+    if (xprotect_init() != 0) {
+        kernel_panic("XProtect initialization failed");
+    }
+    
+    kprintf("[Firewall] Initialisation du pare-feu...\n");
+    if (firewall_init() != 0) {
+        kernel_panic("Firewall initialization failed");
     }
     
     kprintf("[Data Protection] Initialisation de la protection des données...\n");
