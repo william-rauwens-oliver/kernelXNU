@@ -40,7 +40,7 @@ BSD_SRCS = $(wildcard $(BSD_DIR)/*.c)
 IOKIT_SRCS = $(wildcard $(IOKIT_DIR)/*.c)
 ARCH_SRCS = $(wildcard $(ARCH_DIR)/*.c)
 SECURITY_SRCS = $(wildcard $(SECURITY_DIR)/*.c)
-ASM_SRCS = $(wildcard $(KERNEL_DIR)/*.s) $(wildcard $(ARCH_DIR)/*.s)
+ASM_SRCS = $(wildcard $(KERNEL_DIR)/*.s) $(wildcard $(ARCH_DIR)/*.s) $(wildcard $(ARCH_DIR)/security_asm.s)
 
 KERNEL_OBJS = $(KERNEL_SRCS:.c=.o)
 MACH_OBJS = $(MACH_SRCS:.c=.o)

@@ -15,6 +15,14 @@
 #include "security/xprotect.h"
 #include "security/firewall.h"
 #include "security/boot_chain.h"
+#include "security/stack_canary.h"
+#include "security/aslr.h"
+#include "security/dep.h"
+#include "security/cfi.h"
+#include "security/pointer_auth.h"
+#include "security/heap_protection.h"
+#include "security/kaslr.h"
+#include "security/rop_protection.h"
 
 void kernel_init(void) {
     memory_init();
@@ -66,6 +74,40 @@ void kernel_init(void) {
     kprintf("[Data Protection] Initialisation de la protection des données...\n");
     if (data_protection_init() != 0) {
         kernel_panic("Data Protection initialization failed");
+    }
+    
+    kprintf("[Stack Canary] Initialisation de la protection stack...\n");
+    stack_canary_init();
+    
+    kprintf("[ASLR] Initialisation de l'Address Space Layout Randomization...\n");
+    aslr_init();
+    
+    kprintf("[DEP] Initialisation de Data Execution Prevention...\n");
+    if (dep_init() != 0) {
+        kernel_panic("DEP initialization failed");
+    }
+    
+    kprintf("[CFI] Initialisation de Control Flow Integrity...\n");
+    if (cfi_init() != 0) {
+        kernel_panic("CFI initialization failed");
+    }
+    
+    kprintf("[PAC] Initialisation de Pointer Authentication...\n");
+    if (pac_init() != 0) {
+        kernel_panic("PAC initialization failed");
+    }
+    
+    kprintf("[Heap Protection] Initialisation de la protection heap...\n");
+    if (heap_protection_init() != 0) {
+        kernel_panic("Heap Protection initialization failed");
+    }
+    
+    kprintf("[KASLR] Initialisation de Kernel ASLR...\n");
+    kaslr_init();
+    
+    kprintf("[ROP Protection] Initialisation de la protection ROP...\n");
+    if (rop_protection_init() != 0) {
+        kernel_panic("ROP Protection initialization failed");
     }
     
     kprintf("[Mach] Initialisation du microkernel...\n");
