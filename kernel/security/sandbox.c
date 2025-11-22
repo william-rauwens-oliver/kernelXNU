@@ -61,7 +61,7 @@ int sandbox_apply_to_process(pid_t pid, sandbox_profile_t* profile) {
 
 bool sandbox_is_process_sandboxed(pid_t pid) {
     for (u_int32_t i = 0; i < sandboxed_count; i++) {
-        if (sandboxed_processes[i].pid == pid) {
+        if ((u_int32_t)sandboxed_processes[i].pid == (u_int32_t)pid) {
             return true;
         }
     }
