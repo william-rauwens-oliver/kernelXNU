@@ -53,6 +53,17 @@ int strncmp(const char* s1, const char* s2, size_t n) {
     return 0;
 }
 
+int memcmp(const void* s1, const void* s2, size_t n) {
+    const unsigned char* p1 = (const unsigned char*)s1;
+    const unsigned char* p2 = (const unsigned char*)s2;
+    for (size_t i = 0; i < n; i++) {
+        if (p1[i] != p2[i]) {
+            return (int)((unsigned char)p1[i] - (unsigned char)p2[i]);
+        }
+    }
+    return 0;
+}
+
 int snprintf(char* str, size_t size, const char* format, ...) {
     va_list args;
     va_start(args, format);
