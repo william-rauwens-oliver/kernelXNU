@@ -33,12 +33,19 @@ NoyauxKernel/
 │   ├── mach/                # Microkernel Mach
 │   ├── bsd/                 # Couche BSD
 │   ├── iokit/               # Framework I/O
-│   └── arch/                # Code spécifique à l'architecture
-│       ├── gdt.c/h          # Global Descriptor Table
-│       ├── idt.c/h          # Interrupt Descriptor Table
-│       ├── isr.s            # Interrupt Service Routines
-│       ├── interrupts.c/h   # Gestion des interruptions
-│       └── memory.c/h       # Gestion de la mémoire
+│   ├── arch/                # Code spécifique à l'architecture
+│   │   ├── gdt.c/h          # Global Descriptor Table
+│   │   ├── idt.c/h          # Interrupt Descriptor Table
+│   │   ├── isr.s            # Interrupt Service Routines
+│   │   ├── interrupts.c/h   # Gestion des interruptions
+│   │   └── memory.c/h       # Gestion de la mémoire
+│   └── security/            # Module de sécurité
+│       ├── secure_boot.c/h  # Secure Boot
+│       ├── secure_enclave.c/h # Secure Enclave
+│       ├── aes.c/h          # AES Hardware Engine
+│       └── data_protection.c/h # Data Protection
+├── scripts/                 # Scripts utilitaires
+│   └── run.sh              # Script de lancement QEMU
 ├── bootloader.s             # Bootloader Multiboot
 ├── linker.ld               # Script de linkage
 ├── Makefile                # Script de compilation
@@ -91,7 +98,7 @@ make run
 ou
 
 ```bash
-./run_kernel.sh
+./scripts/run.sh
 ```
 
 ## Fonctionnalités

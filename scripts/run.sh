@@ -1,15 +1,12 @@
 #!/bin/bash
 
-echo "=== Lancement du noyau XNU-like ==="
-echo ""
-
 if [ ! -f "kernel.bin" ]; then
     echo "Erreur: kernel.bin n'existe pas"
     echo "Compilez d'abord avec: make"
     exit 1
 fi
 
-echo "Lancement de QEMU..."
+echo "Lancement du noyau dans QEMU..."
 echo "Appuyez sur Ctrl+C pour arrêter"
 echo ""
 
