@@ -2,6 +2,7 @@
 #define SANDBOX_H
 
 #include "../kernel.h"
+#include "../bsd/bsd.h"
 
 #define MAX_SANDBOX_RULES 128
 #define MAX_SANDBOXED_PROCESSES 64

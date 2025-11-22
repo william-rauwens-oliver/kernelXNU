@@ -1,5 +1,4 @@
 #include "xprotect.h"
-#include "../arch/interrupts.h"
 #include "../kernel.h"
 
 static yara_signature_t signatures[MAX_YARA_SIGNATURES];
