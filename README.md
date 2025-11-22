@@ -2,7 +2,7 @@
 
 Implémentation éducative d'un noyau de type XNU (X is Not Unix), inspiré de l'architecture des systèmes d'exploitation Apple (iOS, iPadOS, macOS).
 
-## 🏗️ Architecture
+## Architecture
 
 Le noyau suit l'architecture hybride de XNU, combinant trois composants principaux :
 
@@ -21,7 +21,7 @@ Le noyau suit l'architecture hybride de XNU, combinant trois composants principa
 - Gestion des drivers
 - Services I/O (Keyboard, Display, Storage)
 
-## 📁 Structure du Projet
+## Structure du Projet
 
 ```
 NoyauxKernel/
@@ -45,7 +45,7 @@ NoyauxKernel/
 └── README.md               # Documentation
 ```
 
-## 🚀 Compilation
+## Compilation
 
 ### Prérequis
 
@@ -74,7 +74,7 @@ Cela générera `kernel.bin`, le binaire du noyau.
 make clean
 ```
 
-## 🎮 Exécution
+## Exécution
 
 ### Option 1: Version de test (recommandé)
 
@@ -94,34 +94,38 @@ ou
 ./run_kernel.sh
 ```
 
-## ✨ Fonctionnalités
+## Fonctionnalités
 
 ### Implémentées
-- ✅ GDT (Global Descriptor Table)
-- ✅ IDT (Interrupt Descriptor Table)
-- ✅ Gestion des interruptions
-- ✅ Gestion de la mémoire
-- ✅ Console VGA
-- ✅ Mach: Tâches, threads, IPC
-- ✅ BSD: Processus, VFS, appels système
-- ✅ IOKit: Registre, services, drivers
+- GDT (Global Descriptor Table)
+- IDT (Interrupt Descriptor Table)
+- Gestion des interruptions
+- Gestion de la mémoire
+- Console VGA
+- Mach: Tâches, threads, IPC
+- BSD: Processus, VFS, appels système
+- IOKit: Registre, services, drivers
+- Secure Boot
+- Secure Enclave
+- AES Hardware Engine
+- Data Protection (FileVault)
 
 ### À implémenter
-- [ ] Scheduler de threads
-- [ ] Gestion complète de la pagination
-- [ ] Système de fichiers réel
-- [ ] Support réseau
-- [ ] Gestion des permissions
-- [ ] Support multi-processeurs
+- Scheduler de threads
+- Gestion complète de la pagination
+- Système de fichiers réel
+- Support réseau
+- Gestion des permissions
+- Support multi-processeurs
 
-## 📝 Notes
+## Notes
 
 Ce projet est une implémentation éducative et simplifiée. Le vrai noyau XNU d'Apple est beaucoup plus complexe et contient des millions de lignes de code. Ce projet sert de base pour comprendre les concepts fondamentaux des systèmes d'exploitation.
 
-## 📄 Licence
+## Licence
 
 Ce projet est fourni à des fins éducatives.
 
-## 👤 Auteur
+## Auteur
 
 Projet éducatif pour comprendre l'architecture des systèmes d'exploitation.
