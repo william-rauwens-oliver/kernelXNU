@@ -1,4 +1,4 @@
-bits 32
+[BITS 32]
 
 global isr0
 global isr1
@@ -343,7 +343,7 @@ isr_common_stub:
     pop es
     pop ds
     popa
-    add dword esp, 8
+    add esp, byte 8
     iret
 
 irq_common_stub:
@@ -365,6 +365,6 @@ irq_common_stub:
     pop es
     pop ds
     popa
-    add dword esp, 8
+    add esp, byte 8
     iret
 
