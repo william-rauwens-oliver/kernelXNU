@@ -83,13 +83,7 @@ make clean
 
 ## Exécution
 
-### Option 1: Version de test (recommandé)
-
-```bash
-./test_kernel
-```
-
-### Option 2: QEMU
+### QEMU
 
 ```bash
 make run
