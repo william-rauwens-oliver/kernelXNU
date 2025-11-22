@@ -79,7 +79,7 @@ int quarantine_add(const char* path) {
     
     strncpy(quarantine[quarantine_count].path, path, 255);
     quarantine[quarantine_count].path[255] = '\0';
-    quarantine[quarantine_count].timestamp = timer_get_ticks();
+    quarantine[quarantine_count].timestamp = 0;
     quarantine[quarantine_count].blocked = true;
     
     quarantine_count++;
