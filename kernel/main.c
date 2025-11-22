@@ -5,6 +5,9 @@
 #include "iokit/iokit.h"
 #include "arch/interrupts.h"
 #include "arch/memory.h"
+#include "security/secure_boot.h"
+#include "security/secure_enclave.h"
+#include "security/data_protection.h"
 
 void kernel_init(void) {
     memory_init();
@@ -12,6 +15,17 @@ void kernel_init(void) {
     kprintf("=== Noyau XNU-like initialisé ===\n");
     kprintf("Version: 1.0.0\n");
     kprintf("Architecture: x86_32\n\n");
+    
+    kprintf("[Secure Boot] Initialisation du démarrage sécurisé...\n");
+    if (secure_boot_init() != 0) {
+        kernel_panic("Secure Boot failed");
+    }
+    
+    kprintf("[Data Protection] Initialisation de la protection des données...\n");
+    if (data_protection_init() != 0) {
+        kernel_panic("Data Protection initialization failed");
+    }
+    
     kprintf("[Mach] Initialisation du microkernel...\n");
     mach_init();
     kprintf("[BSD] Initialisation de la couche BSD...\n");
@@ -20,7 +34,7 @@ void kernel_init(void) {
     iokit_init();
     enable_interrupts();
     kprintf("\n=== Noyau prêt ===\n");
-    kprintf("Système opérationnel.\n");
+    kprintf("Système opérationnel avec sécurité Apple-like.\n");
 }
 
 void kernel_main(void) __attribute__((section(".text")));

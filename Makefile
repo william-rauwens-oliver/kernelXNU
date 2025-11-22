@@ -32,6 +32,7 @@ MACH_DIR = $(KERNEL_DIR)/mach
 BSD_DIR = $(KERNEL_DIR)/bsd
 IOKIT_DIR = $(KERNEL_DIR)/iokit
 ARCH_DIR = $(KERNEL_DIR)/arch
+SECURITY_DIR = $(KERNEL_DIR)/security
 
 # Fichiers sources
 KERNEL_SRCS = $(wildcard $(KERNEL_DIR)/*.c)
@@ -39,6 +40,7 @@ MACH_SRCS = $(wildcard $(MACH_DIR)/*.c)
 BSD_SRCS = $(wildcard $(BSD_DIR)/*.c)
 IOKIT_SRCS = $(wildcard $(IOKIT_DIR)/*.c)
 ARCH_SRCS = $(wildcard $(ARCH_DIR)/*.c)
+SECURITY_SRCS = $(wildcard $(SECURITY_DIR)/*.c)
 ASM_SRCS = $(wildcard $(KERNEL_DIR)/*.s) $(wildcard $(ARCH_DIR)/*.s)
 
 # Fichiers objets
@@ -47,10 +49,11 @@ MACH_OBJS = $(MACH_SRCS:.c=.o)
 BSD_OBJS = $(BSD_SRCS:.c=.o)
 IOKIT_OBJS = $(IOKIT_SRCS:.c=.o)
 ARCH_OBJS = $(ARCH_SRCS:.c=.o)
+SECURITY_OBJS = $(SECURITY_SRCS:.c=.o)
 ASM_OBJS = $(ASM_SRCS:.s=.o)
 
 BOOTLOADER_OBJ = bootloader.o
-ALL_OBJS = $(BOOTLOADER_OBJ) $(KERNEL_OBJS) $(MACH_OBJS) $(BSD_OBJS) $(IOKIT_OBJS) $(ARCH_OBJS) $(ASM_OBJS)
+ALL_OBJS = $(BOOTLOADER_OBJ) $(KERNEL_OBJS) $(MACH_OBJS) $(BSD_OBJS) $(IOKIT_OBJS) $(ARCH_OBJS) $(SECURITY_OBJS) $(ASM_OBJS)
 
 # Cible principale
 .PHONY: all clean run
@@ -91,7 +94,7 @@ endif
 	$(AS) $(ASFLAGS) $< -o $@
 
 clean:
-	rm -f $(ALL_OBJS) kernel.bin bootloader.o
+	rm -f $(ALL_OBJS) kernel.bin bootloader.o kernel/security/*.o
 
 run: kernel.bin
 ifeq ($(HAS_CROSS),1)
