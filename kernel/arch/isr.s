@@ -343,7 +343,7 @@ isr_common_stub:
     pop es
     pop ds
     popa
-    add esp, 8
+    add dword esp, 8
     iret
 
 irq_common_stub:
@@ -365,6 +365,6 @@ irq_common_stub:
     pop es
     pop ds
     popa
-    add esp, 8
+    add dword esp, 8
     iret
 
