@@ -1,4 +1,4 @@
-# Noyau XNU-like
+# Noyau XNU
 
 Implémentation éducative d'un noyau de type XNU (X is Not Unix), inspiré de l'architecture des systèmes d'exploitation Apple (iOS, iPadOS, macOS).
 
