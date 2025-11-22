@@ -1,0 +1,14 @@
+*.o
+*.obj
+*.bin
+*.elf
+*.iso
+*~
+*.swp
+*.swo
+.DS_Store
+build/
+*.log
+.vscode/
+.idea/
+*.dSYM/
