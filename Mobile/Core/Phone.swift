@@ -1,6 +1,6 @@
 // No Foundation or host APIs here. Both targets use the same event loop state.
 enum Page: UInt8 {
-    case home, clock, calculator, palette, system, asleep
+    case home, clock, calculator, palette, system, asleep, timer, alerts, memo
 }
 
 struct Calculator {
@@ -45,6 +45,9 @@ struct Calculator {
 
 struct Phone {
     var page = Page.home
+    var timer = Countdown()
+    var memo = Memo()
+    var hasStorage = false
     var theme = 0
     var calc = Calculator()
     var started: UInt64?
@@ -57,15 +60,34 @@ struct Phone {
     mutating func tap(_ x: Int, _ y: Int, now: UInt64) {
         guard x >= 0, x < 402, y >= 0, y < 874 else { return }
         if page == .asleep { page = .home; return }
+        if timer.alert && y < 98 {
+            timer.alert = false
+            page = .timer
+            return
+        }
         if y >= 750 {
             page = page == .home ? .asleep : .home
             return
         }
         switch page {
         case .home:
+            if (493..<573).contains(y) {
+                page = x < 137 ? .timer : (x < 265 ? .memo : .alerts)
+            }
             if (594..<718).contains(y), (17..<385).contains(x) {
                 page = Page(rawValue: UInt8((x - 17) / 92 + 1)) ?? .home
             }
+        case .memo: memo.tap(x,y)
+        case .timer:
+            if (350..<440).contains(y), timer.deadline == nil {
+                timer.adjust(x < 201 ? -10 : 10)
+            } else if (460..<540).contains(y) {
+                if x < 201 { timer.toggle(now) }
+                else { timer.reset() }
+            }
+        case .alerts:
+            if (285..<405).contains(y) { timer.alert = false; page = .timer }
+
         case .clock:
             if (460..<540).contains(y) {
                 if (30..<195).contains(x) {
@@ -89,9 +111,16 @@ struct Phone {
     }
 
     mutating func serial(_ key: Int, now: UInt64) {
+        if page == .memo && key != 27 {
+            if (0...127).contains(key) { memo.input(UInt8(key)) }
+            return
+        }
         switch key {
-        case 104: page = .home // h
+        case 109: page = .memo
+        case 27,104: page = .home // h
         case 108: page = .asleep // l
+        case 116: page = .timer
+        case 110: page = .alerts
         case 32: tap(110, 500, now: now)
         case 114: tap(300, 500, now: now)
         case 49...52 where page == .home: tap(63 + (key - 49) * 92, 640, now: now)

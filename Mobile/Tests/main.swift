@@ -42,7 +42,7 @@ precondition(phone.page == .home)
 
 let count = Canvas.width * Canvas.height
 var pixels = [UInt32](repeating: .max, count: count + 2)
-for page in UInt8(0)...5 {
+for page in UInt8(0)...8 {
     phone.page = Page(rawValue: page)!
     for theme in 0...2 {
         phone.theme = theme
@@ -54,3 +54,28 @@ for page in UInt8(0)...5 {
     }
 }
 print("Clock, calculator, navigation and framebuffer tests passed")
+
+phone = Phone()
+typeKeys("ht")
+tap(100, 393)
+precondition(phone.timer.duration == 50_000)
+tap(100, 500, 5_000)
+tap(100, 500, 20_000)
+precondition(phone.timer.remaining == 35_000)
+tap(100, 500, 80_000)
+typeKeys("h2")
+precondition(!phone.timer.tick(114_999))
+precondition(phone.timer.tick(115_000) && !phone.timer.tick(115_001))
+precondition(phone.timer.alert && phone.page == .calculator)
+tap(100, 40, 115_002)
+precondition(phone.page == .timer && !phone.timer.alert)
+print("Timer pause, resume, delivery and dismissal passed")
+
+typeKeys("hmhello")
+precondition(phone.memo.count == 5 && phone.memo.bytes[0] == 72)
+typeKeys(String(repeating:"A", count:120))
+precondition(phone.memo.count == 96)
+tap(320,688)
+precondition(phone.memo.count == 95 && phone.memo.bytes[95] == 0)
+phone.serial(27,now:0)
+precondition(phone.page == .home)

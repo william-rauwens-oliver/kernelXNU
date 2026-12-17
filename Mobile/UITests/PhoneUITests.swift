@@ -2,26 +2,65 @@ import XCTest
 
 final class PhoneUITests: XCTestCase {
     @MainActor
-    func testPhone() {
+    func testShell() {
+        continueAfterFailure = false
         let app = XCUIApplication()
-        app.launch()
-        let screen = app.otherElements["phone"]
-        XCTAssertTrue(screen.waitForExistence(timeout: 8))
+        app.launchArguments = ["--ui-testing"]
 
-        func tap(_ x: CGFloat, _ y: CGFloat, _ expected: String) {
-            app.coordinate(withNormalizedOffset: CGVector(dx: x/402, dy: y/874)).tap()
-            XCTAssertEqual(screen.value as? String, expected)
+        func tap(_ id: String) {
+            let item = app.buttons[id]
+            let ready = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == true AND hittable == true"), object: item)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed, id)
+            item.tap()
         }
-        tap(155, 640, "Calcul 0")
-        tap(157, 552, "Calcul 2")
-        tap(333, 648, "Calcul 2")
-        tap(245, 552, "Calcul 3")
-        tap(245, 648, "Calcul 5")
-        tap(201, 785, "Accueil 1")
-        tap(247, 640, "Thèmes")
-        tap(201, 420, "Thèmes")
-        tap(201, 785, "Accueil 2")
-        tap(201, 785, "Veille")
-        tap(201, 416, "Accueil 2")
+        func shot(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        app.launch()
+        XCTAssertTrue(app.buttons["unlock"].waitForExistence(timeout: 10))
+        shot("Lock")
+        tap("unlock")
+        XCTAssertTrue(app.buttons["tool-Calcul"].waitForExistence(timeout: 5))
+        shot("Desktop")
+        tap("tool-Calcul")
+        for key in [2, 12, 3, 11] { tap("key-\(key)") }
+        XCTAssertEqual(app.staticTexts["result"].label, "5")
+        shot("Calculator")
+        tap("home")
+        tap("tool-Notes")
+        tap("new-entry")
+        let title = app.textFields["title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 4))
+        title.tap()
+        let unique = "Journal " + String(UUID().uuidString.prefix(6))
+        title.typeText(unique)
+        tap("save-entry")
+        app.terminate()
+        app.launch()
+        tap("unlock")
+        tap("tool-Notes")
+        XCTAssertTrue(app.buttons[unique].waitForExistence(timeout: 6))
+        tap("home")
+        tap("controls")
+        XCTAssertTrue(app.sliders.firstMatch.waitForExistence(timeout: 4))
+        tap("Fermer")
+        XCTAssertTrue(app.sliders.firstMatch.waitForNonExistence(timeout: 4))
+        tap("lock")
+        XCTAssertTrue(app.buttons["unlock"].waitForExistence(timeout: 4))
+        tap("unlock")
+        XCTAssertTrue(app.buttons["tool-Calendrier"].waitForExistence(timeout: 4))
+        for name in [
+            "Calendrier", "Horloge", "Photos", "Appareil", "Rappels", "Fichiers", "Contacts", "Croquis",
+            "Console", "Réglages", "Téléphone", "Web", "Messages", "Musique",
+        ] {
+            tap("tool-" + name)
+            XCTAssertTrue(app.buttons["home"].exists || app.buttons["home"].waitForExistence(timeout: 4))
+            if name == "Réglages" { shot("Settings") }
+            tap("home")
+        }
     }
 }

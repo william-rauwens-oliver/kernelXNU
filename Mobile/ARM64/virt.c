@@ -86,3 +86,26 @@ void *memcpy(void *dst, const void *src, size_t n) {
     for (size_t i = 0; i < n; ++i) ((uint8_t *)dst)[i] = ((const uint8_t *)src)[i];
     return dst;
 }
+
+// GICv2 and the physical EL1 timer on QEMU virt. Keep exceptions masked.
+// A pending PPI wakes WFI. Acknowledge it synchronously in the event loop.
+#define GICD 0x08000000
+#define GICC 0x08010000
+void idle_start(void) {
+    MMIO32(GICD + 0x100) = 1u << 30;
+    MMIO32(GICD) = 1;
+    MMIO32(GICC + 4) = 0xff;
+    MMIO32(GICC) = 1;
+}
+
+void idle_until_tick(void) {
+    uint64_t freq;
+    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(freq));
+    __asm__ volatile("msr cntp_tval_el0, %0\n"
+                     "msr cntp_ctl_el0, %1\n"
+                     "isb\n"
+                     "wfi" :: "r"(freq / 100), "r"(1ul) : "memory");
+    uint32_t irq = MMIO32(GICC + 12);
+    __asm__ volatile("msr cntp_ctl_el0, xzr\nisb" ::: "memory");
+    if ((irq & 1023) < 1020) MMIO32(GICC + 16) = irq;
+}

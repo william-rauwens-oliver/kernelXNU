@@ -80,7 +80,13 @@ extension Canvas {
         let tint = accent(state.theme)
         box(0,0,402,874,ink)
         if state.page == .asleep {
-            text("TOUCHER POUR REVENIR",201,422,2,muted)
+            sunrise(state.theme)
+            let minutes = Int(utc / 60) % 1440
+            number(minutes / 60,171,140,10,white,digits:2)
+            text(":",201,140,10,white)
+            number(minutes % 60,341,140,10,white,digits:2)
+            text(state.timer.alert ? "MINUTEUR TERMINE" : "VEILLE",201,635,3,tint)
+            text("TOUCHER POUR REVENIR",201,767,2,white)
             return
         }
         if state.page == .home {
@@ -91,6 +97,12 @@ extension Canvas {
             text(":",201,140,10,white)
             number(minutes % 60,341,140,10,white,digits:2)
             text("UTC",201,231,2,white)
+            box(10,508,122,52,panel,24)
+            box(270,508,122,52,panel,24)
+            box(140,508,122,52,panel,24)
+            text("NOTES",201,527,2,white)
+            text("MINUTEUR",71,527,2,white)
+            text("ALERTES",331,527,2,state.timer.alert ? tint : white)
             icon(0,63,tint)
             icon(1,155,0xffdc90)
             icon(2,247,0x88e3d3)
@@ -99,6 +111,28 @@ extension Canvas {
             text("KERNEL XNU",201,96,2,muted)
         }
         switch state.page {
+        case .memo: memo(state.memo,tint:tint)
+        case .timer:
+            text("MINUTEUR",201,163,5,white)
+            let seconds = Int((state.timer.remaining + 999) / 1000)
+            number(seconds / 60,180,254,8,white,digits:2)
+            text(":",201,254,8,tint)
+            number(seconds % 60,310,254,8,white,digits:2)
+            if state.timer.deadline == nil {
+                box(30,355,165,80,panel,16)
+                box(207,355,165,80,panel,16)
+                text("-10 S",112,383,3,white)
+                text("+10 S",289,383,3,white)
+            }
+            box(30,460,165,80,tint,16)
+            box(207,460,165,80,panel,16)
+            text(state.timer.deadline == nil ? "DEPART" : "PAUSE",112,489,3,ink)
+            text("RESET",289,489,3,white)
+        case .alerts:
+            text("ALERTES",201,163,5,white)
+            box(26,285,350,120,panel,22)
+            text("MINUTEUR",201,310,3,tint)
+            text(state.timer.alert ? "TERMINE" : (state.timer.deadline == nil ? "INACTIF" : "EN COURS"),201,362,2,white)
         case .clock:
             text("CHRONO",201,163,5,white)
             let tenths = Int(state.elapsed(now)/100)
@@ -134,12 +168,17 @@ extension Canvas {
             }
         case .system:
             text("SYSTEME",201,163,5,white)
-            text("VERSION 0.1",201,269,3,tint)
+            text("VERSION 0.2",201,269,3,tint)
             text(hosted ? "APPLI IOS" : "QEMU ARM64",201,351,3,white)
             text(hosted ? "SWIFT" : "EMBEDDED SWIFT",201,400,3,white)
             text("402 X 874",201,449,3,white)
             text(hosted ? "RENDU PARTAGE" : "XNU BOOT VIDEO",201,498,3,white)
+            text(state.hasStorage ? "VIRTIO DISK" : "RAM",201,547,3,white)
         default: break
+        }
+        if state.timer.alert {
+            box(34,24,334,62,tint,25)
+            text("MINUTEUR TERMINE",201,48,2,ink)
         }
         box(100,758,202,56,panel,28)
         text(state.page == .home ? "VEILLE" : "ACCUEIL",201,779,2,white)

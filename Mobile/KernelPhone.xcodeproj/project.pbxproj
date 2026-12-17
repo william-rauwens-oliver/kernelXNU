@@ -7,11 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		42BC72E39F9027849D785057 /* Countdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FEC4E5D2CCEC06582AE100C /* Countdown.swift */; };
+		4CAAA8C0DD3ECACFC32AD53D /* Memo.swift in Sources */ = {isa = PBXBuildFile; fileRef = D944FFB745BEEA5D3FB5385E /* Memo.swift */; };
 		4E1EBB529FA31F0532BB3ACE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DF3ABD53212EED05016FDBF0 /* Assets.xcassets */; };
+		5A36D3CA8815A1D5C0CA8089 /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75443AF82269778BAA2F59F3 /* Appearance.swift */; };
+		5E35780D7F6402B6A8E52095 /* Utilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = F515597F0DD9539E72C7B062 /* Utilities.swift */; };
 		698CF143F427F5C4B7E741B6 /* PhoneUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16810A4420D1313946DF3BB9 /* PhoneUITests.swift */; };
 		7068D973724B3987DAC796C7 /* Phone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9982171F66B554E27ABC8D31 /* Phone.swift */; };
+		75C5B52B3765B6456230E25A /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928BF795BFFD3B79934FBA18 /* Shell.swift */; };
+		809F3FFEFF12ABD0B00FCF90 /* Media.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1132EE29639019BEF51D5EB6 /* Media.swift */; };
 		9C215E8D84E98853E02EAFD2 /* Desktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F732A8EA29C05CCC81634185 /* Desktop.swift */; };
+		B0A0563B0B222DB14D7CED16 /* Connections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8291AC9EB0CF62686268E4CD /* Connections.swift */; };
 		DC3F0B57F5ED8C3634A92C7D /* KernelPhone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A41421E71FCB1EFDDF19DD /* KernelPhone.swift */; };
+		DC8F34D6FA936420D5B323B6 /* Workspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 046A332C9E43653393C9A3A8 /* Workspace.swift */; };
 		DE4F6D7B031D41D73A340D3F /* Canvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 542A426B049323C47A8DF9B4 /* Canvas.swift */; };
 /* End PBXBuildFile section */
 
@@ -26,13 +34,21 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		046A332C9E43653393C9A3A8 /* Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
+		1132EE29639019BEF51D5EB6 /* Media.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Media.swift; sourceTree = "<group>"; };
 		16810A4420D1313946DF3BB9 /* PhoneUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneUITests.swift; sourceTree = "<group>"; };
+		3FEC4E5D2CCEC06582AE100C /* Countdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Countdown.swift; sourceTree = "<group>"; };
 		542A426B049323C47A8DF9B4 /* Canvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Canvas.swift; sourceTree = "<group>"; };
+		75443AF82269778BAA2F59F3 /* Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appearance.swift; sourceTree = "<group>"; };
 		81A41421E71FCB1EFDDF19DD /* KernelPhone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelPhone.swift; sourceTree = "<group>"; };
+		8291AC9EB0CF62686268E4CD /* Connections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connections.swift; sourceTree = "<group>"; };
+		928BF795BFFD3B79934FBA18 /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
 		9982171F66B554E27ABC8D31 /* Phone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phone.swift; sourceTree = "<group>"; };
 		A0073A05F7DE59E1A65793F6 /* KernelPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KernelPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C4D55D49A469BC94C9244E96 /* PhoneUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PhoneUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D944FFB745BEEA5D3FB5385E /* Memo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Memo.swift; sourceTree = "<group>"; };
 		DF3ABD53212EED05016FDBF0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F515597F0DD9539E72C7B062 /* Utilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utilities.swift; sourceTree = "<group>"; };
 		F732A8EA29C05CCC81634185 /* Desktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desktop.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -57,8 +73,14 @@
 		3785536C9F6A256B77F6AC4D /* iPhone */ = {
 			isa = PBXGroup;
 			children = (
+				75443AF82269778BAA2F59F3 /* Appearance.swift */,
 				DF3ABD53212EED05016FDBF0 /* Assets.xcassets */,
+				8291AC9EB0CF62686268E4CD /* Connections.swift */,
 				81A41421E71FCB1EFDDF19DD /* KernelPhone.swift */,
+				1132EE29639019BEF51D5EB6 /* Media.swift */,
+				928BF795BFFD3B79934FBA18 /* Shell.swift */,
+				F515597F0DD9539E72C7B062 /* Utilities.swift */,
+				046A332C9E43653393C9A3A8 /* Workspace.swift */,
 			);
 			path = iPhone;
 			sourceTree = "<group>";
@@ -67,7 +89,9 @@
 			isa = PBXGroup;
 			children = (
 				542A426B049323C47A8DF9B4 /* Canvas.swift */,
+				3FEC4E5D2CCEC06582AE100C /* Countdown.swift */,
 				F732A8EA29C05CCC81634185 /* Desktop.swift */,
+				D944FFB745BEEA5D3FB5385E /* Memo.swift */,
 				9982171F66B554E27ABC8D31 /* Phone.swift */,
 			);
 			path = Core;
@@ -183,10 +207,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A36D3CA8815A1D5C0CA8089 /* Appearance.swift in Sources */,
 				DE4F6D7B031D41D73A340D3F /* Canvas.swift in Sources */,
+				B0A0563B0B222DB14D7CED16 /* Connections.swift in Sources */,
+				42BC72E39F9027849D785057 /* Countdown.swift in Sources */,
 				9C215E8D84E98853E02EAFD2 /* Desktop.swift in Sources */,
 				DC3F0B57F5ED8C3634A92C7D /* KernelPhone.swift in Sources */,
+				809F3FFEFF12ABD0B00FCF90 /* Media.swift in Sources */,
+				4CAAA8C0DD3ECACFC32AD53D /* Memo.swift in Sources */,
 				7068D973724B3987DAC796C7 /* Phone.swift in Sources */,
+				75C5B52B3765B6456230E25A /* Shell.swift in Sources */,
+				5E35780D7F6402B6A8E52095 /* Utilities.swift in Sources */,
+				DC8F34D6FA936420D5B323B6 /* Workspace.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -210,6 +242,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = kernelXNU;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Prenez une photo pour votre galerie locale dans kernelXNU.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -217,7 +250,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.williamrauwensoliver.kernelxnu.phone;
 				PRODUCT_NAME = KernelPhone;
 				SDKROOT = iphoneos;
@@ -371,6 +404,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = kernelXNU;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Prenez une photo pour votre galerie locale dans kernelXNU.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -378,7 +412,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.williamrauwensoliver.kernelxnu.phone;
 				PRODUCT_NAME = KernelPhone;
 				SDKROOT = iphoneos;

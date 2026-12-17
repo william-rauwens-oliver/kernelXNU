@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct KernelPhone: App {
     var body: some Scene {
-        WindowGroup { PhoneScreen() }
+        WindowGroup { Shell() }
     }
 }
 
@@ -15,12 +15,14 @@ struct PhoneScreen: View {
         var buffer = [UInt32](repeating: 0, count: Canvas.width * Canvas.height)
         let time = now
         buffer.withUnsafeMutableBufferPointer {
-            Canvas(pixels: $0.baseAddress!).draw(phone, now: time,
+            Canvas(pixels: $0.baseAddress!).draw(
+                phone, now: time,
                 utc: UInt32(date.timeIntervalSince1970), hosted: true)
         }
         let bytes = buffer.withUnsafeBytes { Data($0) }
         let info = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue
-        return CGImage(width: Canvas.width, height: Canvas.height,
+        return CGImage(
+            width: Canvas.width, height: Canvas.height,
             bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: Canvas.width * 4,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: info),
             provider: CGDataProvider(data: bytes as CFData)!, decode: nil,
@@ -35,6 +37,9 @@ struct PhoneScreen: View {
         case .palette: return "Thèmes"
         case .system: return "Infos"
         case .asleep: return "Veille"
+        case .timer: return "Minuteur"
+        case .alerts: return "Alertes"
+        case .memo: return "Notes"
         }
     }
 
@@ -47,6 +52,9 @@ struct PhoneScreen: View {
                     .resizable()
                     .frame(width: area.size.width, height: area.size.height)
             }
+            .onReceive(Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()) { _ in
+                if phone.timer.deadline != nil { phone.timer.tick(now) }
+            }
             .contentShape(Rectangle())
             .onTapGesture(coordinateSpace: .local) { point in
                 let x = Int(point.x * CGFloat(Canvas.width) / area.size.width)
@@ -58,7 +66,7 @@ struct PhoneScreen: View {
         .accessibilityIdentifier("phone")
         .accessibilityLabel("kernelXNU")
         .accessibilityValue(screenName)
-        .ignoresSafeArea()
+
         .statusBarHidden()
     }
 }

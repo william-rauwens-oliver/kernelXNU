@@ -52,7 +52,11 @@ with tempfile.TemporaryDirectory() as tmp:
     logfile = Path(tmp, "serial")
     logfile.touch()
     monitor = str(Path(tmp, "qmp"))
+    disk = Path(tmp, "prefs.img")
+    disk.write_bytes(b"KXNUCFG1\x00\xff" + bytes(502))
     proc = subprocess.Popen(sys.argv[1:] + [
+        "-drive", f"if=none,id=prefs,format=raw,file={disk},cache=writethrough",
+        "-device", "virtio-blk-device,drive=prefs",
         "-display", "none", "-serial", f"file:{logfile}",
         "-qmp", f"unix:{monitor},server=on,wait=off"
     ])
@@ -62,6 +66,7 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(b"kernelXNU / Embedded Swift / ARM64")
             expect(b"RAMFB OK")
             expect(b"TABLET OK")
+            expect(b"PREFERENCES OK")
             sock.connect(monitor)
             channel = sock.makefile("rwb", buffering=0)
             assert "QMP" in json.loads(channel.readline())
@@ -84,6 +89,31 @@ with tempfile.TemporaryDirectory() as tmp:
             capture("palette")
             tap(201, 785, 0)
             assert capture("lagoon") != home
+            assert disk.read_bytes()[:10] == b"KXNUCFG1\x01\xfe"
+            tap(201,530,8)
+            tap(30,515,8)
+            tap(68,515,8)
+            assert disk.read_bytes()[10:13] == b"\x02AZ"
+            memo = capture("memo")
+            command("system_reset")
+            expect(b"kernelXNU / Embedded Swift / ARM64")
+            expect(b"RAMFB OK")
+            expect(b"TABLET OK")
+            expect(b"PREFERENCES OK")
+            time.sleep(0.25)
+            tap(201,530,8)
+            assert capture("restored") == memo
+            tap(201,785,0)
+            tap(100, 530, 6)
+            for _ in range(6):
+                tap(110, 390, 6)
+            tap(110, 500, 6)
+            tap(201, 785, 0)
+            time.sleep(1.2)
+            tap(201, 50, 6)
+            tap(201, 785, 0)
+            tap(290, 530, 7)
+            tap(201, 785, 0)
             tap(339, 640, 4)
             tap(201, 785, 0)
             tap(201, 785, 5)
