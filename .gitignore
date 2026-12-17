@@ -12,3 +12,7 @@ build/
 .vscode/
 .idea/
 *.dSYM/
+
+# Local Xcode state
+xcuserdata/
+*.xcuserstate

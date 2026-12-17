@@ -1,0 +1,56 @@
+var phone = Phone()
+func tap(_ x: Int, _ y: Int, _ time: UInt64 = 0) { phone.tap(x, y, now: time) }
+
+tap(-1, 620)
+tap(385, 620)
+precondition(phone.page == .home)
+tap(63, 640)
+tap(100, 495, 1_000)
+tap(201, 775)
+precondition(phone.elapsed(2_050) == 1_050)
+tap(63, 640)
+tap(110, 510, 3_120)
+precondition(phone.elapsed(9_000) == 2_120)
+tap(230, 510, 9_000)
+precondition(phone.elapsed(9_001) == 0)
+tap(201, 775)
+tap(155, 640)
+precondition(phone.page == .calculator)
+for (x, y) in [(157, 552), (333, 648), (245, 552), (245, 648)] { tap(x, y) }
+precondition(phone.calc.value == 5)
+func typeKeys(_ s: String) {
+    for k in s.utf8 { phone.serial(Int(k), now: 0) }
+}
+typeKeys("c7-9=")
+precondition(phone.calc.value == -2)
+typeKeys("*4=")
+precondition(phone.calc.value == -8)
+typeKeys("/3=")
+precondition(phone.calc.value == -2)
+typeKeys("/0=")
+precondition(phone.calc.error)
+typeKeys("c99999999*99999999=")
+precondition(phone.calc.error)
+typeKeys("c12+-5=")
+precondition(phone.calc.value == 7 && !phone.calc.error)
+typeKeys("h32h")
+precondition(phone.theme == 1 && phone.page == .home)
+tap(200, 786)
+precondition(phone.page == .asleep)
+tap(93, 120)
+precondition(phone.page == .home)
+
+let count = Canvas.width * Canvas.height
+var pixels = [UInt32](repeating: .max, count: count + 2)
+for page in UInt8(0)...5 {
+    phone.page = Page(rawValue: page)!
+    for theme in 0...2 {
+        phone.theme = theme
+        pixels.withUnsafeMutableBufferPointer {
+            Canvas(pixels: $0.baseAddress! + 1).draw(phone, now: 1_000, utc: 86_399, hosted: false)
+        }
+        precondition(pixels[0] == .max && pixels[count + 1] == .max)
+        precondition(!pixels[1...count].contains(.max))
+    }
+}
+print("Clock, calculator, navigation and framebuffer tests passed")

@@ -95,7 +95,17 @@ bootloader.o: bootloader.s
 
 clean:
 	rm -f $(ALL_OBJS) kernel.bin bootloader.o
-	find . -name "*.o" -delete
+	find $(KERNEL_DIR) -name "*.o" -delete
 
 run: kernel.bin
 	@bash scripts/run.sh
+
+.PHONY: mobile mobile-run mobile-test mobile-smoke
+mobile:
+	$(MAKE) -f Mobile/Makefile image
+mobile-run:
+	$(MAKE) -f Mobile/Makefile run
+mobile-test:
+	$(MAKE) -f Mobile/Makefile test
+mobile-smoke:
+	$(MAKE) -f Mobile/Makefile smoke
