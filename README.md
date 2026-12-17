@@ -1,24 +1,24 @@
 # kernelXNU
 
-Prototype de système mobile en Swift pour ARM64. Le noyau autonome démarre dans QEMU. Une application iOS permet de tester la même interface tactile sur iPhone 17.
+kernelXNU is an experimental ARM64 mobile operating system written in Swift. The standalone kernel boots in QEMU. An iOS app lets you try the touch interface on an iPhone 17.
 
 <p align="center">
-  <img src="Mobile/Preview/home.png" width="27%" alt="Écran d’accueil avec horloge UTC et quatre outils">
-  <img src="Mobile/Preview/calculator.png" width="27%" alt="Calculatrice entière">
-  <img src="Mobile/Preview/palette.png" width="27%" alt="Choix du thème">
+  <img src="Mobile/Preview/home.png" width="27%" alt="Home screen with a UTC clock and four tools">
+  <img src="Mobile/Preview/calculator.png" width="27%" alt="Integer calculator">
+  <img src="Mobile/Preview/palette.png" width="27%" alt="Theme picker">
 </p>
 
-Ces captures proviennent du noyau en cours d’exécution dans QEMU. Le paysage et la police sont dessinés en Swift dans un tampon de 402 × 874 pixels.
+These screenshots come from the kernel running in QEMU. Swift draws the landscape and the pixel font into a 402 × 874 framebuffer.
 
-## Essayer sur iPhone 17
+## Try it on iPhone 17
 
-Ouvrir [Mobile/KernelPhone.xcodeproj](Mobile/KernelPhone.xcodeproj) avec Xcode, sélectionner le schéma **KernelPhone**, choisir le simulateur **iPhone 17** et appuyer sur **⌘R**. Le projet est déjà généré. XcodeGen sert uniquement à le régénérer après modification de [project.yml](Mobile/project.yml).
+Open [Mobile/KernelPhone.xcodeproj](Mobile/KernelPhone.xcodeproj) in Xcode. Select the **KernelPhone** scheme and the **iPhone 17** simulator, then press **⌘R**. The project is checked in. You only need XcodeGen to regenerate it after editing [project.yml](Mobile/project.yml).
 
-Pour un iPhone physique, choisir son équipe de signature dans *Signing & Capabilities* et un identifiant d’application disponible. L’application fonctionne dans iOS et utilise son noyau. Le [démarrage sécurisé de l’iPhone](https://support.apple.com/fr-fr/guide/security/secb3000f149/web) vérifie la signature du noyau par Apple. Ce projet ne fournit aucune image à flasher.
+For a physical iPhone, select your development team under *Signing & Capabilities* and choose an available bundle identifier. The app runs under iOS and uses its kernel. [iPhone secure boot](https://support.apple.com/guide/security/secb3000f149/web) verifies Apple's signature on the kernel. This project does not provide a flashable iPhone image.
 
-## Démarrer le noyau autonome sur Mac
+## Boot the standalone kernel on a Mac
 
-Prévoir Git, Python 3, Xcode et QEMU avec le périphérique ramfb. La configuration testée utilise QEMU 10.0.2 et Swift 6.2.3 de Swift.org. Le script télécharge le paquet officiel de 1,73 Go, vérifie son empreinte et sa signature, puis extrait les outils dans `build/swift/` sans changer Xcode.
+You'll need Git, Python 3, Xcode and QEMU with the RAMFB device. The tested configuration uses QEMU 10.0.2 and Swift 6.2.3 from Swift.org. The setup script downloads the official 1.73 GB package, checks its SHA-256 digest and signature, and extracts the tools into `build/swift/`. It leaves your Xcode installation unchanged.
 
 ```sh
 git clone --recurse-submodules --shallow-submodules https://github.com/william-rauwens-oliver/kernelXNU.git
@@ -28,36 +28,36 @@ brew install qemu
 make mobile-run
 ```
 
-Dans un clone existant, initialiser les sources Apple avec `git submodule update --init --depth 1`. Une chaîne Swift déjà installée peut être utilisée avec `make mobile-run TOOLS=/chemin/vers/usr/bin/` si elle fournit Embedded Swift pour ARM64 ELF, Clang et ld.lld.
+In an existing clone, run `git submodule update --init --depth 1` to fetch the Apple sources. To use an existing toolchain with Embedded Swift for ARM64 ELF, Clang and ld.lld, run `make mobile-run TOOLS=/path/to/usr/bin/`.
 
-Cliquer sur les icônes ou utiliser le terminal qui a lancé QEMU.
+Click the icons or use the terminal where you started QEMU.
 
-| Écran | Commandes |
+| Screen | Controls |
 | --- | --- |
-| Accueil | `1` chrono, `2` calculatrice, `3` thèmes, `4` infos |
-| Chrono | Espace pour démarrer ou suspendre, `r` pour remettre à zéro |
-| Calculatrice | Chiffres, `+`, `-`, `*`, `/`, `=`, `c` pour effacer |
-| Thèmes | `1` Aurore, `2` Lagon, `3` Iris |
-| Navigation | `h` accueil, `l` veille, clic pour réveiller |
+| Home | `1` stopwatch, `2` calculator, `3` themes, `4` system info |
+| Stopwatch | Space to start or pause, `r` to reset |
+| Calculator | Digits, `+`, `-`, `*`, `/`, `=`, `c` to clear |
+| Themes | `1` Dawn, `2` Lagoon, `3` Iris |
+| Navigation | `h` for home, `l` for sleep, click to wake |
 
-La calculatrice accepte huit chiffres et effectue des divisions entières. Le chrono affiche les minutes modulo 100. L’état reste en mémoire pendant la session.
+The calculator accepts eight digits and uses integer division. The stopwatch wraps after 99 minutes and 59.9 seconds. State stays in memory for the session.
 
-## Architecture et limites
+## Architecture and limitations
 
-- [Mobile/ARM64](Mobile/ARM64) contient le démarrage EL1, la table de traduction mémoire, les pilotes de console série PL011, d’horloge PL031, d’écran RAMFB et de tablette VirtIO, ainsi que la boucle principale Embedded Swift.
-- [Mobile/Core](Mobile/Core) regroupe les interactions et le rendu partagés. [Mobile/iPhone](Mobile/iPhone) convertit les gestes iOS en coordonnées et présente le tampon de pixels dans SwiftUI.
-- [Vendor/xnu](https://github.com/apple-oss-distributions/xnu/tree/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea) référence XNU 12377.1.9 sans modification. Le pilote vidéo compile avec les définitions Apple de [boot_args et Boot_Video](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/pexpert/pexpert/arm64/boot.h), dans la variante à ligne de commande fixe. Le noyau Swift est indépendant. Il ne compile ni Mach, ni BSD, ni IOKit.
-- La carte virtuelle QEMU `virt` utilise un seul cœur et 128 Mio de RAM. Les outils partagent un espace mémoire et une boucle de traitement par scrutation. Il manque notamment l’isolation des processus, le stockage persistant, les pilotes de l’iPhone et la téléphonie.
-- Le prototype historique x86 32 bits reste dans [kernel](kernel) avec ses commandes de compilation d’origine.
+- [Mobile/ARM64](Mobile/ARM64) contains the EL1 startup code, translation table, PL011 serial console, PL031 clock, RAMFB display and VirtIO tablet drivers, and the Embedded Swift event loop.
+- [Mobile/Core](Mobile/Core) handles shared rendering and input. [Mobile/iPhone](Mobile/iPhone) translates iOS gestures into coordinates and displays the framebuffer in SwiftUI.
+- [Vendor/xnu](https://github.com/apple-oss-distributions/xnu/tree/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea) pins an unmodified copy of XNU 12377.1.9. The video driver uses Apple's [boot_args and Boot_Video definitions](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/pexpert/pexpert/arm64/boot.h) with a fixed-length command line. The independent Swift kernel does not build Mach, BSD or IOKit.
+- The QEMU `virt` board uses one CPU core and 128 MiB of RAM. Tools share one address space and a polling loop. The prototype lacks process isolation, persistent storage, iPhone hardware drivers and cellular support.
+- The original 32-bit x86 prototype remains in [kernel](kernel) with its existing build commands.
 
 ## Tests
 
 ```sh
-make mobile         # Produit build/mobile/phone.elf
-make mobile-test    # Vérifie le code Swift commun sur l’hôte
-make mobile-smoke   # Démarre QEMU, injecte des clics et capture les écrans
+make mobile         # Build build/mobile/phone.elf
+make mobile-test    # Test the shared Swift code on the host
+make mobile-smoke   # Boot QEMU, inject clicks and capture screenshots
 xcodebuild -project Mobile/KernelPhone.xcodeproj -scheme KernelPhone \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-Le test QEMU utilise les captures PNG et le protocole QMP. Les images produites se trouvent dans `build/mobile/`. Le test iOS vérifie par gestes le calcul de 2 + 3, le changement de thème et la sortie de veille.
+The QEMU test uses the QEMU Machine Protocol (QMP) and writes PNG screenshots to `build/mobile/`. The iOS test uses taps to calculate 2 + 3, switch themes and wake the interface.
