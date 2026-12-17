@@ -62,7 +62,7 @@ public func swiftMain() {
             if !phone.hasStorage { logLine("PREFERENCES ERROR") }
         }
         if now >= next || key >= 0 || tap >= 0 || expired {
-            canvas.draw(phone, now: now, utc: secondsUTC(), hosted: false)
+            canvas.draw(phone, now: now, utc: secondsUTC())
             next = now + (phone.page == .clock && phone.started != nil ? 100 : 1000)
             if key >= 0 || tap >= 0 {
                 put(48 + phone.page.rawValue)

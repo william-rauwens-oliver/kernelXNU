@@ -7,66 +7,41 @@ struct KernelPhone: App {
     }
 }
 
-struct PhoneScreen: View {
-    @State private var phone = Phone()
-    private var now: UInt64 { DispatchTime.now().uptimeNanoseconds / 1_000_000 }
-
-    private func render(at date: Date) -> CGImage {
-        var buffer = [UInt32](repeating: 0, count: Canvas.width * Canvas.height)
-        let time = now
-        buffer.withUnsafeMutableBufferPointer {
-            Canvas(pixels: $0.baseAddress!).draw(
-                phone, now: time,
-                utc: UInt32(date.timeIntervalSince1970), hosted: true)
-        }
-        let bytes = buffer.withUnsafeBytes { Data($0) }
-        let info = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue
-        return CGImage(
-            width: Canvas.width, height: Canvas.height,
-            bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: Canvas.width * 4,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: info),
-            provider: CGDataProvider(data: bytes as CFData)!, decode: nil,
-            shouldInterpolate: false, intent: .defaultIntent)!
-    }
-
-    private var screenName: String {
-        switch phone.page {
-        case .home: return "Accueil \(phone.theme + 1)"
-        case .clock: return "Chrono"
-        case .calculator: return phone.calc.error ? "Erreur" : "Calcul \(phone.calc.value)"
-        case .palette: return "Thèmes"
-        case .system: return "Infos"
-        case .asleep: return "Veille"
-        case .timer: return "Minuteur"
-        case .alerts: return "Alertes"
-        case .memo: return "Notes"
-        }
-    }
+/// Read-only diagnostics for the current host and the app's local workspace.
+struct Diagnostics: View {
+    @EnvironmentObject var model: Workspace
 
     var body: some View {
-        GeometryReader { area in
-            let ticking = phone.page == .clock && phone.started != nil
-            TimelineView(.periodic(from: .now, by: ticking ? 0.1 : 1)) { tick in
-                Image(decorative: render(at: tick.date), scale: 1)
-                    .interpolation(.none)
-                    .resizable()
-                    .frame(width: area.size.width, height: area.size.height)
+        List {
+            Section {
+                HStack(spacing: 16) {
+                    AppIcon(tool: .console, size: 54)
+                    VStack(alignment: .leading) {
+                        Text("kernelXNU").font(.title2.bold())
+                        Text("Environnement iOS").foregroundStyle(.secondary)
+                    }
+                }
             }
-            .onReceive(Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()) { _ in
-                if phone.timer.deadline != nil { phone.timer.tick(now) }
+            Section("Appareil") {
+                LabeledContent("Système", value: UIDevice.current.systemName + " " + UIDevice.current.systemVersion)
+                #if targetEnvironment(simulator)
+                LabeledContent("Cible", value: "Simulateur")
+                #else
+                LabeledContent("Cible", value: UIDevice.current.model)
+                #endif
+                LabeledContent("Processeurs actifs", value: String(ProcessInfo.processInfo.activeProcessorCount))
+                LabeledContent("Mémoire physique", value: ByteCountFormatter.string(
+                    fromByteCount: Int64(ProcessInfo.processInfo.physicalMemory), countStyle: .memory))
             }
-            .contentShape(Rectangle())
-            .onTapGesture(coordinateSpace: .local) { point in
-                let x = Int(point.x * CGFloat(Canvas.width) / area.size.width)
-                let y = Int(point.y * CGFloat(Canvas.height) / area.size.height)
-                phone.tap(x, y, now: now)
+            Section("Session") {
+                LabeledContent("Dernière mise à jour") { Text(model.now, style: .time) }
+                LabeledContent("Apps récentes", value: String(model.library.recent.count))
+                LabeledContent("Minuteur", value: model.timer.deadline != nil ? "Actif" : "Inactif")
+            }
+            Section {
+                Text("Ces informations concernent l’hôte iOS. Le noyau ARM64 fonctionne séparément dans QEMU.")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityIdentifier("phone")
-        .accessibilityLabel("kernelXNU")
-        .accessibilityValue(screenName)
-
-        .statusBarHidden()
     }
 }

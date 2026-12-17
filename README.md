@@ -27,7 +27,7 @@ Swipe up on the lock screen or tap **Ouvrir**. On the home screen, swipe down to
 | Photos, Camera, Files | Import local copies, preview files and take photos on supported devices with permission. |
 | Sketch, Music | Draw with PencilKit and play an audio file of your choice. |
 | Phone, Messages, Web | Hand off a number to the system dialer, prepare a message with the iOS composer or browse with Safari. |
-| Settings, Console | Choose a wallpaper or try the shared framebuffer interface inside the app. |
+| Settings, Console | Choose a wallpaper or view read-only device and session diagnostics. |
 
 The iOS app keeps records, preferences, recent tools, imported files and the drawing in its sandbox. Calendar and contacts are local to the app. Alerts appear inside the app while it is active. The dialer, SMS composer and camera depend on the host device. The simulator cannot place cellular calls or send SMS.
 
@@ -39,7 +39,7 @@ The iOS app keeps records, preferences, recent tools, imported files and the dra
   <img src="Mobile/Preview/calculator.png" width="27%" alt="Integer calculator in QEMU">
 </p>
 
-The kernel draws its own interface, landscape and pixel font into a 402 × 874 framebuffer. The SwiftUI tools above need iOS. The controls below apply to the standalone kernel.
+The kernel draws a 402 × 874 touch interface using the same wave wallpapers as the iPhone app. It renders text from a bundled Inter glyph atlas. The SwiftUI tools above need iOS. The controls below apply to the standalone kernel.
 
 You'll need Git, Python 3, Xcode and QEMU with the RAMFB device. The tested configuration uses QEMU 10.0.2 and Swift 6.2.3 from Swift.org. The setup script downloads the official 1.73 GB package, checks its SHA-256 digest and signature, and extracts the tools into `build/swift/`. It leaves your Xcode installation unchanged.
 
@@ -73,10 +73,22 @@ The calculator accepts eight digits and uses integer division. The stopwatch wra
 ## Architecture and limitations
 
 - [Mobile/ARM64](Mobile/ARM64) contains the EL1 startup code, translation table, PL011 serial console, PL031 clock, RAMFB display and VirtIO tablet and block drivers. The Embedded Swift event loop uses the ARM timer and GICv2 to wake from idle every 10 ms.
-- [Mobile/Core](Mobile/Core) implements the framebuffer UI, calculator, countdown and input handling. [Mobile/iPhone](Mobile/iPhone) adds the native SwiftUI shell. Console renders the same framebuffer code with its own in-memory state. It does not boot the ARM64 kernel or connect to a running QEMU instance.
+- [Mobile/Core](Mobile/Core) implements the framebuffer UI, calculator, countdown and input handling. [Mobile/iPhone](Mobile/iPhone) adds the native SwiftUI shell. Console reports the iOS host and app state. The kernel runs separately in QEMU.
 - [Vendor/xnu](https://github.com/apple-oss-distributions/xnu/tree/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea) pins an unmodified copy of XNU 12377.1.9. The video driver uses Apple's [boot_args and Boot_Video definitions](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/pexpert/pexpert/arm64/boot.h) with a fixed-length command line. The independent Swift kernel does not build Mach, BSD or IOKit.
 - The QEMU `virt` board uses one CPU core and 128 MiB of RAM. Tools share one address space and a polling loop. The prototype lacks process isolation, a general-purpose filesystem, networking, iPhone hardware drivers and cellular support.
 - The original 32-bit x86 prototype remains in [kernel](kernel) with its existing build commands.
+
+## Design resources
+
+Both targets share the wallpaper design in [Wallpaper.swift](Mobile/Design/Wallpaper.swift). The app icon and QEMU assets are checked in. To regenerate them on macOS, run the following commands from the repository root.
+
+```sh
+mkdir -p build
+swiftc -parse-as-library Mobile/Design/*.swift -o build/export-art
+build/export-art
+```
+
+The guest uses a rasterized subset of [Inter by Rasmus Andersson and contributors](https://github.com/google/fonts/tree/731277002495d04cd9790f1ae3eddd88ec55a887/ofl/inter) under the [SIL Open Font License](Mobile/Font/OFL.txt). To rebuild the glyph atlas, install Pillow and run `python3 Mobile/Font/generate.py /path/to/Inter.ttf` with that revision of the variable font. The script checks the source file's SHA-256 digest.
 
 ## Tests
 

@@ -32,24 +32,3 @@ struct Memo {
         }
     }
 }
-
-extension Canvas {
-    func memo(_ note: Memo, tint: UInt32) {
-        text("BLOC-NOTES", 201, 148, 3, tint)
-        box(14, 195, 374, 207, panel, 18)
-        for i in 0..<note.count {
-            letter(note.bytes[i], 35 + i % 16 * 21, 210 + i / 16 * 31, 3, white)
-        }
-        if note.count < 96 { box(35 + note.count % 16 * 21, 210 + note.count / 16 * 31, 3, 22, tint) }
-        for i in 0..<40 {
-            let x = 12 + i % 10 * 38
-            let y = 432 + i / 10 * 56
-            box(x, y, 35, 51, panel, 9)
-            letter(Memo.keys.utf8Start[i], x + 10, y + 15, 3, white)
-        }
-        box(12, 663, 239, 54, panel, 12)
-        box(257, 663, 133, 54, tint, 12)
-        text("ESPACE", 131, 682, 2, white)
-        text("EFFACER", 323, 682, 2, ink)
-    }
-}

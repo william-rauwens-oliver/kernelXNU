@@ -7,7 +7,11 @@ targets:
   KernelPhone:
     type: application
     platform: iOS
-    sources: [Core, iPhone]
+    sources:
+      - path: Core
+        excludes: [Canvas.swift, Desktop.swift]
+      - path: iPhone
+      - path: Design/Wallpaper.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.williamrauwensoliver.kernelxnu.phone

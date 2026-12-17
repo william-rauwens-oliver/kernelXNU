@@ -1,186 +1,182 @@
 extension Canvas {
-    func mix(_ a: UInt32, _ b: UInt32, _ t: Int) -> UInt32 {
-        let f = UInt32(t), g = 256 - f
-        let rb: UInt32 = 0xff00ff, green: UInt32 = 0x00ff00
-        return (((a & rb)*g + (b & rb)*f) >> 8 & rb)
-            | (((a & green)*g + (b & green)*f) >> 8 & green)
-    }
-
     func accent(_ theme: Int) -> UInt32 {
-        theme == 0 ? 0xff936a : (theme == 1 ? 0x72eac6 : 0xe6a3ff)
+        theme == 0 ? 0xffa38c : (theme == 1 ? 0x72eac6 : 0xe6a3ff)
     }
 
-    // A procedurally drawn coastal landscape. No assets, fonts or GPU required.
-    func sunrise(_ theme: Int) {
-        let glow = accent(theme)
-        let dusk: UInt32 = theme == 0 ? 0x714272 : (theme == 1 ? 0x17627f : 0x5449a4)
-        for y in 0..<575 {
-            let color: UInt32
-            if y < 300 { color = mix(ink, dusk, y*256/300) }
-            else if y < 436 { color = mix(dusk, glow, (y-300)*256/136) }
-            else { color = mix(dusk, ink, (y-436)*256/139) }
-            box(0,y,402,1,color)
-        }
-        var seed: UInt32 = 517
-        for _ in 0..<88 {
-            seed = seed &* 1664525 &+ 1013904223
-            let x = Int(seed % 402), y = Int((seed >> 10) % 310)
-            if (45...357).contains(x) && (71...240).contains(y) { continue }
-            box(x,y,2,2,muted)
-            if seed % 9 == 0 { box(x-3,y,8,2,white); box(x,y-3,2,8,white) }
-        }
-        box(124,267,154,154,0xffe6a8,77)
-        for i in 0..<8 { box(120,342+i*10,162,1+i/2,mix(dusk,glow,85+i*19)) }
-        for x in stride(from: 0, to: 402, by: 3) {
-            let jag = (x*29 % 23)/5 + (x*11 % 19)/4
-            let back = min(320+abs(x-58)*2/3, 307+abs(x-339)*4/5) + jag
-            let near = min(353 + x/2, 350 + (402-x)*3/5) + jag
-            if back < 436 { box(x,back,3,436-back,mix(ink,dusk,168)) }
-            if near < 436 { box(x,near,3,436-near,mix(ink,dusk,65)) }
-        }
-        for i in 0..<48 {
-            let width = 8 + (i*37 % 77)
-            box(201 - width/2 + i*31%49-24,436+i*2,width,2,mix(glow,ink,i*5))
-        }
-        for x in stride(from: 0, to: 402, by: 3) {
-            let coast = min(415 + x, 452 + (402-x)/2) + x*7%13
-            if coast < 575 { box(x,coast,3,575-coast,ink) }
-        }
+    private func time(_ seconds: Int, at y: Int, face: Face) {
+        let width = Int(glyph(48, face)[8]) * 2
+        let gap = face == .large ? 14 : 10
+        number(seconds / 60 % 100, 201 - gap, y, face, white, digits: 2)
+        text(":", 201, y, face, white)
+        number(seconds % 60, 201 + gap + width, y, face, white, digits: 2)
     }
 
-    func icon(_ i: Int, _ x: Int, _ color: UInt32) {
-        box(x-36,603,72,72,color,19)
+    private func icon(_ i: Int, _ x: Int, _ color: UInt32, _ name: StaticString) {
+        box(x - 32, 608, 64, 64, color, 16)
         switch i {
         case 0:
-            box(x-20,621,40,40,ink,20)
-            box(x-15,626,30,30,color,15)
-            box(x-7,613,14,5,ink)
-            box(x-2,631,4,12,ink)
-            box(x,639,10,4,ink)
-            text("CHRONO",x,691,2,white)
+            box(x - 19, 621, 38, 38, white, 19)
+            box(x - 2, 627, 4, 15, ink, 2)
+            box(x, 638, 11, 4, ink, 2)
+            box(x - 1, 639, 3, 14, 0xff682f, 1)
         case 1:
-            box(x-16,620,32,8,ink,2)
-            for j in 0..<6 { box(x-16+j%3*13,636+j/3*13,7,7,ink,2) }
-            text("CALCUL",x,691,2,white)
+            box(x - 16, 620, 32, 8, white, 3)
+            for j in 0..<6 {
+                box(x - 16 + j % 3 * 13, 635 + j / 3 * 13, 7, 7, j % 3 == 2 ? 0xffba57 : white, 3)
+            }
         case 2:
             for j in 0..<3 {
-                box(x-19,624+j*13,38,4,ink)
-                box(x-14+j*19%26,620+j*13,10,12,ink,3)
+                box(x - 19, 626 + j * 13, 38, 3, white, 1)
+                box(x - 14 + j * 19 % 26, 622 + j * 13, 11, 11, white, 5)
             }
-            text("THEMES",x,691,2,white)
         default:
-            box(x-21,618,42,42,ink,21)
-            box(x-3,626,6,6,color)
-            box(x-3,637,6,15,color)
-            text("INFOS",x,691,2,white)
+            box(x - 19, 621, 38, 38, white, 19)
+            box(x - 3, 627, 6, 6, color, 3)
+            box(x - 2, 637, 5, 16, color, 2)
+        }
+        text(name, x, 696, .caption, white)
+    }
+
+    private func home(_ state: Phone, _ utc: UInt32) {
+        wallpaper(state.theme)
+        let sleeping = state.page == .asleep
+        text(sleeping ? "En veille" : "kernelXNU", 201, 99, .body, white)
+        time(Int(utc / 60) % 1440, at: 188, face: .large)
+        text("UTC", 201, 229, .caption, white)
+        if sleeping {
+            if state.timer.alert { text("Minuteur fini", 201, 637, .body, white) }
+            text("Toucher pour ouvrir", 201, 788, .body, white)
+            return
+        }
+        box(17, 484, 368, 88, ink, 30, alpha: 135)
+        box(139, 505, 1, 46, white, alpha: 64)
+        box(262, 505, 1, 46, white, alpha: 64)
+        box(68, 502, 20, 20, white, 10)
+        box(71, 505, 14, 14, ink, 7)
+        box(75, 497, 6, 3, white, 1)
+        for i in 0..<3 { box(190, 501 + i * 8, i == 2 ? 16 : 23, 3, white, 1) }
+        box(315, 500, 18, 20, white, 8)
+        box(311, 517, 26, 4, white, 2)
+        box(321, 523, 6, 3, white, 1)
+        if state.timer.alert { box(330, 494, 10, 10, 0xff385a, 5) }
+        text("Minuteur", 78, 550, .caption, white)
+        text("Notes", 201, 550, .caption, white)
+        text("Alertes", 324, 550, .caption, white)
+        box(17, 588, 368, 130, white, 34, alpha: 36)
+        icon(0, 63, 0x151a25, "Chrono")
+        icon(1, 155, 0x30374c, "Calcul")
+        icon(2, 247, 0x8462ea, "Fonds")
+        icon(3, 339, 0x348bff, "Infos")
+    }
+
+    private func memo(_ note: Memo, _ tint: UInt32) {
+        text("Notes", 201, 157, .title, white)
+        box(14, 195, 374, 207, panel, 24)
+        for i in 0..<note.count {
+            letter(note.bytes[i], 35 + i % 16 * 21, 224 + i / 16 * 31, .body, white)
+        }
+        if note.count < 96 { box(35 + note.count % 16 * 21, 206 + note.count / 16 * 31, 2, 23, tint) }
+        for i in 0..<40 {
+            let code = Memo.keys.utf8Start[i]
+            let x = 12 + i % 10 * 38
+            let y = 432 + i / 10 * 56
+            box(x, y, 35, 51, panel, 11)
+            letter(code, x + 17 - Int(glyph(code, .body)[8]) / 2, y + 33, .body, white)
+        }
+        box(12, 663, 239, 54, panel, 17)
+        box(257, 663, 133, 54, tint, 17)
+        text("Espace", 131, 697, .body, white)
+        text("Effacer", 323, 697, .body, ink)
+    }
+
+    private func stopwatch(_ state: Phone, _ now: UInt64, _ tint: UInt32) {
+        let timer = state.page == .timer
+        let running = timer ? state.timer.deadline != nil : state.started != nil
+        text(timer ? "Minuteur" : "Chrono", 201, 167, .title, white)
+        if timer {
+            time(Int((state.timer.remaining + 999) / 1000), at: 292, face: .large)
+            if !running {
+                box(30, 355, 165, 80, panel, 38)
+                box(207, 355, 165, 80, panel, 38)
+                text("-10 s", 112, 402, .body, white)
+                text("+10 s", 289, 402, .body, white)
+            }
+        } else {
+            let tenths = Int(state.elapsed(now) / 100)
+            time(tenths / 10, at: 318, face: .large)
+            text(".", 318, 318, .title, tint)
+            number(tenths % 10, 351, 318, .title, tint)
+        }
+        box(30, 460, 165, 80, tint, 38)
+        box(207, 460, 165, 80, panel, 38)
+        text(running ? "Pause" : "Lancer", 112, 507, .body, ink)
+        text("Remise a 0", 289, 507, .body, white)
+    }
+
+    private func calculator(_ calc: Calculator, _ tint: UInt32) {
+        text("Calcul entier", 201, 146, .body, muted)
+        if calc.error {
+            text("Erreur", 201, 252, .title, tint)
+        } else {
+            number(calc.value, 360, 252, .display, white)
+        }
+        for i in 0..<16 {
+            let x = 31 + i % 4 * 88
+            let y = 322 + i / 4 * 96
+            let key = Calculator.at(i)
+            let selected = calc.operation == key && key >= 12
+            box(x, y, 76, 76, selected ? white : (key >= 11 ? 0xff9825 : panel), 38)
+            let symbols: StaticString = "0123456789C=+-x/"
+            let code = symbols.utf8Start[key]
+            letter(code, x + 38 - Int(glyph(code, .title)[8]) / 2, y + 49, .title, selected ? ink : white)
         }
     }
 
-    func draw(_ state: Phone, now: UInt64, utc: UInt32, hosted: Bool) {
+    func draw(_ state: Phone, now: UInt64, utc: UInt32) {
         let tint = accent(state.theme)
-        box(0,0,402,874,ink)
-        if state.page == .asleep {
-            sunrise(state.theme)
-            let minutes = Int(utc / 60) % 1440
-            number(minutes / 60,171,140,10,white,digits:2)
-            text(":",201,140,10,white)
-            number(minutes % 60,341,140,10,white,digits:2)
-            text(state.timer.alert ? "MINUTEUR TERMINE" : "VEILLE",201,635,3,tint)
-            text("TOUCHER POUR REVENIR",201,767,2,white)
-            return
-        }
-        if state.page == .home {
-            sunrise(state.theme)
-            text("KERNEL XNU",201,96,2,white)
-            let minutes = Int(utc / 60) % 1440
-            number(minutes / 60,171,140,10,white,digits:2)
-            text(":",201,140,10,white)
-            number(minutes % 60,341,140,10,white,digits:2)
-            text("UTC",201,231,2,white)
-            box(10,508,122,52,panel,24)
-            box(270,508,122,52,panel,24)
-            box(140,508,122,52,panel,24)
-            text("NOTES",201,527,2,white)
-            text("MINUTEUR",71,527,2,white)
-            text("ALERTES",331,527,2,state.timer.alert ? tint : white)
-            icon(0,63,tint)
-            icon(1,155,0xffdc90)
-            icon(2,247,0x88e3d3)
-            icon(3,339,0xb7baff)
+        if state.page == .home || state.page == .asleep {
+            home(state, utc)
         } else {
-            text("KERNEL XNU",201,96,2,muted)
+            box(0, 0, 402, 874, ink)
+            text("kernelXNU", 201, 65, .caption, muted)
         }
         switch state.page {
-        case .memo: memo(state.memo,tint:tint)
-        case .timer:
-            text("MINUTEUR",201,163,5,white)
-            let seconds = Int((state.timer.remaining + 999) / 1000)
-            number(seconds / 60,180,254,8,white,digits:2)
-            text(":",201,254,8,tint)
-            number(seconds % 60,310,254,8,white,digits:2)
-            if state.timer.deadline == nil {
-                box(30,355,165,80,panel,16)
-                box(207,355,165,80,panel,16)
-                text("-10 S",112,383,3,white)
-                text("+10 S",289,383,3,white)
-            }
-            box(30,460,165,80,tint,16)
-            box(207,460,165,80,panel,16)
-            text(state.timer.deadline == nil ? "DEPART" : "PAUSE",112,489,3,ink)
-            text("RESET",289,489,3,white)
+        case .asleep: return
+        case .memo: memo(state.memo, tint)
+        case .timer, .clock: stopwatch(state, now, tint)
+        case .calculator: calculator(state.calc, tint)
         case .alerts:
-            text("ALERTES",201,163,5,white)
-            box(26,285,350,120,panel,22)
-            text("MINUTEUR",201,310,3,tint)
-            text(state.timer.alert ? "TERMINE" : (state.timer.deadline == nil ? "INACTIF" : "EN COURS"),201,362,2,white)
-        case .clock:
-            text("CHRONO",201,163,5,white)
-            let tenths = Int(state.elapsed(now)/100)
-            number(tenths/600 % 100,133,330,7,white,digits:2)
-            text(":",154,330,7,white)
-            number(tenths/10 % 60,250,330,7,white,digits:2)
-            text(".",270,330,7,tint)
-            number(tenths % 10,330,330,7,tint)
-            box(30,460,165,80,tint,16)
-            box(207,460,165,80,panel,16)
-            text(state.started == nil ? "DEPART" : "PAUSE",112,489,3,ink)
-            text("ZERO",289,489,3,white)
-        case .calculator:
-            text("CALCUL ENTIER",201,154,3,muted)
-            if state.calc.error { text("ERREUR",201,220,5,tint) }
-            else { number(state.calc.value,362,220,6,white) }
-            for i in 0..<16 {
-                let x = 29 + (i%4)*88, y = 316 + (i/4)*96
-                let key = Calculator.at(i)
-                let selected = state.calc.operation == key && key >= 12
-                box(x,y,80,88,selected ? white : (key >= 11 ? tint : panel),16)
-                let symbols: StaticString = "0123456789C=+-X/"
-                letter(symbols.utf8Start[key],x+30,y+30,4,key >= 11 ? ink : white)
-            }
+            text("Notifications", 201, 167, .title, white)
+            box(26, 285, 350, 120, panel, 24)
+            text("Minuteur", 201, 334, .body, tint)
+            text(
+                state.timer.alert ? "Termine" : (state.timer.deadline == nil ? "Inactif" : "En cours"), 201,
+                372, .body, white)
         case .palette:
-            text("THEMES",201,163,5,white)
+            text("Fonds d'ecran", 201, 167, .title, white)
             for i in 0..<3 {
-                let y = 270+i*100
-                box(30,y,342,86,state.theme == i ? white : panel,16)
-                box(53,y+21,44,44,accent(i),22)
-                let label: StaticString = i == 0 ? "AURORE" : (i == 1 ? "LAGON" : "IRIS")
-                text(label,212,y+32,3,state.theme == i ? ink : white)
+                let y = 270 + i * 100
+                box(30, y, 342, 86, state.theme == i ? white : panel, 22)
+                box(53, y + 21, 44, 44, accent(i), 22)
+                let label: StaticString = i == 0 ? "Aurore" : (i == 1 ? "Lagon" : "Iris")
+                text(label, 212, y + 50, .body, state.theme == i ? ink : white)
             }
         case .system:
-            text("SYSTEME",201,163,5,white)
-            text("VERSION 0.2",201,269,3,tint)
-            text(hosted ? "APPLI IOS" : "QEMU ARM64",201,351,3,white)
-            text(hosted ? "SWIFT" : "EMBEDDED SWIFT",201,400,3,white)
-            text("402 X 874",201,449,3,white)
-            text(hosted ? "RENDU PARTAGE" : "XNU BOOT VIDEO",201,498,3,white)
-            text(state.hasStorage ? "VIRTIO DISK" : "RAM",201,547,3,white)
-        default: break
+            text("Informations", 201, 167, .title, white)
+            box(26, 230, 350, 370, panel, 28)
+            text("kernelXNU 0.2", 201, 292, .title, tint)
+            text("QEMU ARM64", 201, 360, .body, white)
+            text("Embedded Swift", 201, 405, .body, white)
+            text("402 x 874", 201, 450, .body, white)
+            text("XNU Boot Video", 201, 495, .body, white)
+            text(state.hasStorage ? "VirtIO Disk" : "RAM", 201, 540, .body, white)
+        case .home: break
         }
         if state.timer.alert {
-            box(34,24,334,62,tint,25)
-            text("MINUTEUR TERMINE",201,48,2,ink)
+            box(34, 24, 334, 62, tint, 25)
+            text("Minuteur fini", 201, 62, .body, ink)
         }
-        box(100,758,202,56,panel,28)
-        text(state.page == .home ? "VEILLE" : "ACCUEIL",201,779,2,white)
+        box(113, 756, 176, 56, white, 28, alpha: 36)
+        text(state.page == .home ? "Veille" : "Accueil", 201, 791, .body, white)
     }
 }

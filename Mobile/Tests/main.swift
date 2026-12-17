@@ -47,7 +47,7 @@ for page in UInt8(0)...8 {
     for theme in 0...2 {
         phone.theme = theme
         pixels.withUnsafeMutableBufferPointer {
-            Canvas(pixels: $0.baseAddress! + 1).draw(phone, now: 1_000, utc: 86_399, hosted: false)
+            Canvas(pixels: $0.baseAddress! + 1).draw(phone, now: 1_000, utc: 86_399)
         }
         precondition(pixels[0] == .max && pixels[count + 1] == .max)
         precondition(!pixels[1...count].contains(.max))

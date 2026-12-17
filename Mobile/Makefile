@@ -18,13 +18,21 @@ $(OUT)/start.o: $(ARM)/start.S | $(OUT)
 $(OUT)/virt.o: $(ARM)/virt.c $(ARM)/include/sys/cdefs.h $(XNU)/pexpert/arm64/boot.h | $(OUT)
 	$(TOOLS)clang --target=$(TARGET) -ffreestanding -O2 -Wall -Werror -I$(ARM)/include -I$(XNU) -c $< -o $@
 
+ASSETS := $(ARM)/assets.c Mobile/Font/Inter.atlas Mobile/Design/Wallpaper.rgb
+
+$(OUT)/assets.o: $(ASSETS) | $(OUT)
+	$(TOOLS)clang --target=$(TARGET) -ffreestanding -O2 -c $< -o $@
+
+$(OUT)/host-assets.o: $(ASSETS) | $(OUT)
+	clang -c $< -o $@
+
 $(OUT)/%.o: $(ARM)/%.c | $(OUT)
 	$(TOOLS)clang --target=$(TARGET) -ffreestanding -O2 -Wall -Werror -c $< -o $@
 
 $(OUT)/swift.o: $(ARM)/Main.swift $(CORE) | $(OUT)
 	$(TOOLS)swiftc -target $(TARGET) -D KERNEL_ARM64 -enable-experimental-feature Embedded -wmo -Osize -parse-as-library -Xfrontend -disable-stack-protector -Xfrontend -function-sections -c $^ -o $@
 
-$(OUT)/phone.elf: $(OUT)/start.o $(OUT)/virt.o $(OUT)/tablet.o $(OUT)/storage.o $(OUT)/swift.o $(ARM)/virt.ld
+$(OUT)/phone.elf: $(OUT)/start.o $(OUT)/virt.o $(OUT)/tablet.o $(OUT)/storage.o $(OUT)/assets.o $(OUT)/swift.o $(ARM)/virt.ld
 	$(TOOLS)ld.lld --gc-sections -T $(ARM)/virt.ld $(filter %.o,$^) -o $@
 
 $(OUT)/preferences.img: | $(OUT)
@@ -36,6 +44,6 @@ run: image $(OUT)/preferences.img
 smoke: image
 	python3 Mobile/Tests/boot.py $(QEMU)
 
-test: | $(OUT)
-	swiftc $(CORE) Mobile/Tests/main.swift -o $(OUT)/test
+test: $(OUT)/host-assets.o | $(OUT)
+	swiftc $(CORE) Mobile/Tests/main.swift $(OUT)/host-assets.o -o $(OUT)/test
 	$(OUT)/test

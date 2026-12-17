@@ -75,7 +75,7 @@ struct Shell: View {
         case .notes: Records(kind: .notes)
         case .contacts: Records(kind: .contacts)
         case .tasks: Records(kind: .tasks)
-        case .console: PhoneScreen()
+        case .console: Diagnostics()
         case .sketch: Sketch()
         case .phone: Dialer()
         case .messages: Composer()
@@ -185,7 +185,7 @@ struct Desktop: View {
                         .shadow(color: .black.opacity(0.7), radius: 3, y: 1).lineLimit(1).minimumScaleFactor(
                             0.7)
                 }
-            }.frame(maxWidth: .infinity)
+            }.frame(maxWidth: .infinity).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(app.rawValue).accessibilityIdentifier("tool-" + app.rawValue)
     }
 }

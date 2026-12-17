@@ -42,14 +42,6 @@ enum Tool: String, CaseIterable, Identifiable {
     }
 }
 
-extension Color {
-    init(hex: UInt32) {
-        self.init(
-            red: Double(hex >> 16) / 255, green: Double(hex >> 8 & 255) / 255,
-            blue: Double(hex & 255) / 255)
-    }
-}
-
 struct Entry: Identifiable, Codable {
     var id = UUID()
     var title: String

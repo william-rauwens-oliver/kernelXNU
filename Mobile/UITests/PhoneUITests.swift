@@ -54,12 +54,16 @@ final class PhoneUITests: XCTestCase {
         tap("unlock")
         XCTAssertTrue(app.buttons["tool-Calendrier"].waitForExistence(timeout: 4))
         for name in [
-            "Calendrier", "Horloge", "Photos", "Appareil", "Rappels", "Fichiers", "Contacts", "Croquis",
-            "Console", "Réglages", "Téléphone", "Web", "Messages", "Musique",
+            "Calendrier", "Horloge", "Photos", "Appareil", "Rappels", "Fichiers", "Contacts",
+            "Console", "Réglages", "Téléphone", "Web", "Messages", "Musique", "Croquis",
         ] {
             tap("tool-" + name)
             XCTAssertTrue(app.buttons["home"].exists || app.buttons["home"].waitForExistence(timeout: 4))
             if name == "Réglages" { shot("Settings") }
+            if name == "Console" {
+                XCTAssertTrue(app.staticTexts["kernelXNU"].waitForExistence(timeout: 5))
+                shot("Diagnostics")
+            }
             tap("home")
         }
     }
