@@ -3,6 +3,7 @@ import SwiftUI
 
 @main struct RenderIcon {
     @MainActor static func main() throws {
+        try GuestIcons.export()
         // The guest samples this atlas at half resolution, independent of SwiftUI.
         var atlas = Data()
         for theme in 0..<3 {

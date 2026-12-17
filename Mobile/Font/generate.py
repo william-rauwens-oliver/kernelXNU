@@ -17,12 +17,14 @@ pixels = bytearray()
 for size in sizes:
     font = ImageFont.truetype(font_path, size)
     font.set_variation_by_axes([min(32, size), 560 if size < 40 else 500])
-    for code in range(32, 127):
+    for code in range(32, 256):
         char = chr(code)
+        if 127 <= code < 160:
+            char = " "
         if size > 32 and char not in "0123456789:.-":
             char = " "
         mask, (dx, dy) = font.getmask2(char, mode="L", anchor="ls")
-        offset = len(sizes) * 95 * 9 + len(pixels)
+        offset = len(sizes) * 224 * 9 + len(pixels)
         index += struct.pack("<IBBbbB", offset, *mask.size, dx, dy, round(font.getlength(char)))
         pixels.extend(bytes(mask))
 pathlib.Path(__file__).with_name("Inter.atlas").write_bytes(index + pixels)

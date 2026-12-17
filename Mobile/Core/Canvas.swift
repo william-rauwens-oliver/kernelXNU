@@ -64,8 +64,8 @@ struct Canvas {
 
     // Nine-byte index records contain offset, dimensions, bearings and advance.
     func glyph(_ code: UInt8, _ face: Face) -> UnsafePointer<UInt8> {
-        let ascii = (32...126).contains(code) ? Int(code) : 32
-        return font + (face.rawValue * 95 + ascii - 32) * 9
+        let slot = max(32, Int(code))
+        return font + (face.rawValue * 224 + slot - 32) * 9
     }
 
     func letter(_ code: UInt8, _ x: Int, _ baseline: Int, _ face: Face, _ color: UInt32) {
@@ -84,12 +84,27 @@ struct Canvas {
         }
     }
 
+    // UI strings use ASCII and the Latin-1 subset of UTF-8.
+    private func nextGlyph(_ s: StaticString, _ i: inout Int) -> UInt8 {
+        let c = s.utf8Start[i]
+        i += 1
+        if c < 128 { return c }
+        guard (c == 194 || c == 195) && i < s.utf8CodeUnitCount else { return 63 }
+        let code = (c & 3) << 6 | (s.utf8Start[i] & 63)
+        i += 1
+        return code
+    }
+
     func text(_ s: StaticString, _ center: Int, _ baseline: Int, _ face: Face, _ color: UInt32) {
         var width = 0
-        for i in 0..<s.utf8CodeUnitCount { width += Int(glyph(s.utf8Start[i], face)[8]) }
+        var i = 0
+        while i < s.utf8CodeUnitCount {
+            width += Int(glyph(nextGlyph(s, &i), face)[8])
+        }
         var x = center - width / 2
-        for i in 0..<s.utf8CodeUnitCount {
-            let code = s.utf8Start[i]
+        i = 0
+        while i < s.utf8CodeUnitCount {
+            let code = nextGlyph(s, &i)
             letter(code, x, baseline, face, color)
             x += Int(glyph(code, face)[8])
         }

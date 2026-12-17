@@ -53,6 +53,11 @@ static uint32_t ramfb_key(void) {
 }
 
 static uint32_t pixels[402 * 874] __attribute__((aligned(4096)));
+static uint32_t back[402 * 874];
+void present_frame(void) {
+    for (unsigned i = 0; i < 402 * 874; ++i) pixels[i] = back[i];
+    __asm__ volatile("dsb sy" ::: "memory");
+}
 static boot_args args;
 uint32_t *display_start(uint32_t w, uint32_t h) {
     if (w != 402 || h != 874) return NULL;
@@ -76,7 +81,7 @@ uint32_t *display_start(uint32_t w, uint32_t h) {
     *(volatile uint64_t *)(FW + 16) = SW64((uintptr_t)&dma);
     while (SW32(dma.control) & ~1u) {}
     __asm__ volatile("dsb sy" ::: "memory");
-    return dma.control ? NULL : (uint32_t *)v->v_baseAddr;
+    return dma.control ? NULL : back;
 }
 void *memset(void *dst, int c, size_t n) {
     for (size_t i = 0; i < n; ++i) ((uint8_t *)dst)[i] = c;
@@ -108,4 +113,16 @@ void idle_until_tick(void) {
     uint32_t irq = MMIO32(GICC + 12);
     __asm__ volatile("msr cntp_ctl_el0, xzr\nisb" ::: "memory");
     if ((irq & 1023) < 1020) MMIO32(GICC + 16) = irq;
+}
+
+// Swift may move overlapping fixed-capacity records within the launcher state.
+void *memmove(void *dst, const void *src, size_t n) {
+    uint8_t *d = dst;
+    const uint8_t *s = src;
+    if ((uintptr_t)d < (uintptr_t)s) {
+        for (size_t i = 0; i < n; ++i) d[i] = s[i];
+    } else {
+        while (n > 0) { --n; d[n] = s[n]; }
+    }
+    return dst;
 }

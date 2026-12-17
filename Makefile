@@ -109,3 +109,7 @@ mobile-test:
 	$(MAKE) -f Mobile/Makefile test
 mobile-smoke:
 	$(MAKE) -f Mobile/Makefile smoke
+
+.PHONY: mobile-bundle
+mobile-bundle: mobile
+	python3 Mobile/bundle.py

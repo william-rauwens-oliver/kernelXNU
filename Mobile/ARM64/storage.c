@@ -102,3 +102,13 @@ int32_t save_preferences(uint8_t theme, uint8_t count) {
     ready = transfer(true);
     return ready ? 0 : -1;
 }
+
+// Bytes 0...106 are the original theme and memo. The extension stays inside
+// the same 512-byte private disk and is optional on existing installations.
+uint8_t read_extension(uint32_t index) {
+    if (!ready || index >= 405) return 0;
+    return record[107 + index];
+}
+void stage_extension(uint32_t index, uint8_t value) {
+    if (ready && index < 405) record[107 + index] = value;
+}
